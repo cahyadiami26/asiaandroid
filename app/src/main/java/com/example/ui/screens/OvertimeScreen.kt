@@ -56,11 +56,13 @@ import com.example.HrisApplication
 import com.example.core.format.Formatters
 import com.example.core.ui.components.CardSurface
 import com.example.core.ui.components.EmptyState
+import com.example.core.ui.components.HrisDatePickerField
 import com.example.core.ui.components.KpiTile
 import com.example.core.ui.components.ResponsiveContainer
 import com.example.core.ui.components.SoftButton
 import com.example.core.ui.components.StatusBadge
 import com.example.core.ui.components.TealButton
+import com.example.core.ui.components.todayIsoDate
 import com.example.data.api.model.CreateOvertimePayload
 import com.example.data.api.model.OvertimeDto
 import com.example.data.repo.Resource
@@ -80,9 +82,6 @@ import com.example.ui.theme.Teal500
 import com.example.ui.theme.Teal600
 import com.example.ui.theme.Teal700
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -116,7 +115,7 @@ fun OvertimeScreen(
     }
 
     LaunchedEffect(Unit) {
-        workDate = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
+        workDate = todayIsoDate()
         reload()
     }
 
@@ -285,18 +284,12 @@ fun OvertimeScreen(
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
                 ) {
-                    Text("Tanggal Kerja (YYYY-MM-DD)", fontSize = 12.sp, color = Ink2)
-                    OutlinedTextField(
+                    HrisDatePickerField(
                         value = workDate,
-                        onValueChange = { workDate = it },
-                        singleLine = true,
-                        shape = InputCornerShape,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = Teal500,
-                            focusedTextColor = Ink,
-                            unfocusedTextColor = Ink
-                        ),
-                        modifier = Modifier.fillMaxWidth()
+                        onDateSelected = { workDate = it },
+                        label = "Tanggal Kerja",
+                        dialogTitle = "Pilih Tanggal Kerja",
+                        testTag = "overtime_work_date_field"
                     )
 
                     Spacer(modifier = Modifier.height(8.dp))
@@ -362,6 +355,10 @@ fun OvertimeScreen(
             confirmButton = {
                 Button(
                     onClick = {
+                        if (workDate.isBlank()) {
+                            Toast.makeText(context, "Pilih tanggal kerja terlebih dahulu.", Toast.LENGTH_SHORT).show()
+                            return@Button
+                        }
                         if (reason.isBlank()) {
                             Toast.makeText(context, "Alasan lembur wajib diisi.", Toast.LENGTH_SHORT).show()
                             return@Button

@@ -58,11 +58,13 @@ import com.example.HrisApplication
 import com.example.core.format.Formatters
 import com.example.core.ui.components.CardSurface
 import com.example.core.ui.components.EmptyState
+import com.example.core.ui.components.HrisDatePickerField
 import com.example.core.ui.components.HrisDropdown
 import com.example.core.ui.components.KpiTile
 import com.example.core.ui.components.ResponsiveContainer
 import com.example.core.ui.components.SoftButton
 import com.example.core.ui.components.StatusBadge
+import com.example.core.ui.components.todayIsoDate
 import com.example.data.api.model.ClaimCategoryDto
 import com.example.data.api.model.ClaimDto
 import com.example.data.api.model.CreateClaimPayload
@@ -83,9 +85,6 @@ import com.example.ui.theme.Teal500
 import com.example.ui.theme.Teal600
 import com.example.ui.theme.Teal700
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -130,7 +129,7 @@ fun ClaimScreen(
     }
 
     LaunchedEffect(Unit) {
-        claimDate = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
+        claimDate = todayIsoDate()
         reload()
     }
 
@@ -310,18 +309,12 @@ fun ClaimScreen(
 
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    Text("Tanggal Nota/Transaksi (YYYY-MM-DD)", fontSize = 12.sp, color = Ink2)
-                    OutlinedTextField(
+                    HrisDatePickerField(
                         value = claimDate,
-                        onValueChange = { claimDate = it },
-                        singleLine = true,
-                        shape = InputCornerShape,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = Teal500,
-                            focusedTextColor = Ink,
-                            unfocusedTextColor = Ink
-                        ),
-                        modifier = Modifier.fillMaxWidth()
+                        onDateSelected = { claimDate = it },
+                        label = "Tanggal Nota/Transaksi",
+                        dialogTitle = "Pilih Tanggal Nota/Transaksi",
+                        testTag = "claim_date_field"
                     )
 
                     Spacer(modifier = Modifier.height(8.dp))

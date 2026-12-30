@@ -58,11 +58,14 @@ import com.example.HrisApplication
 import com.example.core.format.Formatters
 import com.example.core.ui.components.CardSurface
 import com.example.core.ui.components.EmptyState
+import com.example.core.ui.components.HrisDatePickerField
 import com.example.core.ui.components.HrisDropdown
 import com.example.core.ui.components.ResponsiveContainer
 import com.example.core.ui.components.SoftButton
 import com.example.core.ui.components.StatusBadge
 import com.example.core.ui.components.TealButton
+import com.example.core.ui.components.calculateInclusiveDays
+import com.example.core.ui.components.todayIsoDate
 import com.example.data.api.model.CreateLeavePayload
 import com.example.data.api.model.LeaveBalanceDto
 import com.example.data.api.model.LeaveDto
@@ -86,9 +89,6 @@ import com.example.ui.theme.Teal500
 import com.example.ui.theme.Teal600
 import com.example.ui.theme.Teal700
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 @Composable
 fun LeaveScreen() {
@@ -143,7 +143,7 @@ fun LeaveScreen() {
     }
 
     LaunchedEffect(Unit) {
-        val nowStr = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
+        val nowStr = todayIsoDate()
         startDate = nowStr
         endDate = nowStr
         reload()
@@ -405,37 +405,44 @@ fun LeaveScreen() {
 
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    Text("Tanggal Mulai (YYYY-MM-DD)", fontSize = 12.sp, color = Ink2)
-                    OutlinedTextField(
+                    HrisDatePickerField(
                         value = startDate,
-                        onValueChange = { startDate = it },
-                        singleLine = true,
-                        shape = InputCornerShape,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = Teal500,
-                            focusedTextColor = Ink,
-                            unfocusedTextColor = Ink
-                        ),
-                        modifier = Modifier.fillMaxWidth()
+                        onDateSelected = { picked ->
+                            startDate = picked
+                            if (endDate.isBlank() || endDate < picked) {
+                                endDate = picked
+                            }
+                        },
+                        label = "Tanggal Mulai",
+                        dialogTitle = "Pilih Tanggal Mulai Cuti",
+                        testTag = "leave_start_date_field"
                     )
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
 
-                    Text("Tanggal Selesai (YYYY-MM-DD)", fontSize = 12.sp, color = Ink2)
-                    OutlinedTextField(
+                    HrisDatePickerField(
                         value = endDate,
-                        onValueChange = { endDate = it },
-                        singleLine = true,
-                        shape = InputCornerShape,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = Teal500,
-                            focusedTextColor = Ink,
-                            unfocusedTextColor = Ink
-                        ),
-                        modifier = Modifier.fillMaxWidth()
+                        onDateSelected = { endDate = it },
+                        label = "Tanggal Selesai",
+                        dialogTitle = "Pilih Tanggal Selesai Cuti",
+                        minDate = startDate.takeIf { it.isNotBlank() },
+                        testTag = "leave_end_date_field"
                     )
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    val durationDays = remember(startDate, endDate) {
+                        calculateInclusiveDays(startDate, endDate)
+                    }
+                    if (durationDays != null) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "Durasi: $durationDays hari kalender",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Teal700
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
 
                     Text("Alasan Cuti (Wajib diisi)", fontSize = 12.sp, color = Ink2)
                     OutlinedTextField(
@@ -478,6 +485,14 @@ fun LeaveScreen() {
                     onClick = {
                         if (selectedType == null) {
                             Toast.makeText(context, "Pilih jenis cuti", Toast.LENGTH_SHORT).show()
+                            return@Button
+                        }
+                        if (startDate.isBlank() || endDate.isBlank()) {
+                            Toast.makeText(context, "Pilih tanggal mulai dan selesai cuti", Toast.LENGTH_SHORT).show()
+                            return@Button
+                        }
+                        if (endDate < startDate) {
+                            Toast.makeText(context, "Tanggal selesai tidak boleh sebelum tanggal mulai", Toast.LENGTH_SHORT).show()
                             return@Button
                         }
                         if (reason.isBlank()) {

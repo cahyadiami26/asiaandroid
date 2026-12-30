@@ -59,12 +59,14 @@ import com.example.core.format.Formatters
 import com.example.core.ui.components.CardSurface
 import com.example.core.ui.components.DangerButton
 import com.example.core.ui.components.EmptyState
+import com.example.core.ui.components.HrisDatePickerField
 import com.example.core.ui.components.HrisDropdown
 import com.example.core.ui.components.ResponsiveContainer
 import com.example.core.ui.components.SectionCard
 import com.example.core.ui.components.SoftButton
 import com.example.core.ui.components.StatusBadge
 import com.example.core.ui.components.TealButton
+import com.example.core.ui.components.todayIsoDate
 import com.example.data.api.model.CreateScheduleRequestPayload
 import com.example.data.api.model.ScheduleDayDto
 import com.example.data.api.model.ScheduleRequestDto
@@ -93,9 +95,6 @@ import com.example.ui.theme.Teal500
 import com.example.ui.theme.Teal600
 import com.example.ui.theme.Teal700
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 @Composable
 fun ScheduleScreen() {
@@ -143,7 +142,7 @@ fun ScheduleScreen() {
     }
 
     LaunchedEffect(Unit) {
-        val nowStr = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
+        val nowStr = todayIsoDate()
         startDateInput = nowStr
         endDateInput = nowStr
         reloadAll()
@@ -458,37 +457,31 @@ fun ScheduleScreen() {
 
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    Text("Tanggal Mulai (YYYY-MM-DD)", fontSize = 12.sp, color = Ink2)
-                    OutlinedTextField(
+                    HrisDatePickerField(
                         value = startDateInput,
-                        onValueChange = { startDateInput = it },
-                        singleLine = true,
-                        shape = InputCornerShape,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = Teal500,
-                            focusedTextColor = Ink,
-                            unfocusedTextColor = Ink
-                        ),
-                        modifier = Modifier.fillMaxWidth()
+                        onDateSelected = { picked ->
+                            startDateInput = picked
+                            if (endDateInput.isBlank() || endDateInput < picked) {
+                                endDateInput = picked
+                            }
+                        },
+                        label = "Tanggal Mulai",
+                        dialogTitle = "Pilih Tanggal Mulai",
+                        testTag = "schedule_start_date_field"
                     )
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
 
-                    Text("Tanggal Selesai (YYYY-MM-DD)", fontSize = 12.sp, color = Ink2)
-                    OutlinedTextField(
+                    HrisDatePickerField(
                         value = endDateInput,
-                        onValueChange = { endDateInput = it },
-                        singleLine = true,
-                        shape = InputCornerShape,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = Teal500,
-                            focusedTextColor = Ink,
-                            unfocusedTextColor = Ink
-                        ),
-                        modifier = Modifier.fillMaxWidth()
+                        onDateSelected = { endDateInput = it },
+                        label = "Tanggal Selesai",
+                        dialogTitle = "Pilih Tanggal Selesai",
+                        minDate = startDateInput.takeIf { it.isNotBlank() },
+                        testTag = "schedule_end_date_field"
                     )
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
 
                     Text("Alasan Pengajuan (Maks 255)", fontSize = 12.sp, color = Ink2)
                     OutlinedTextField(
@@ -510,6 +503,14 @@ fun ScheduleScreen() {
                     onClick = {
                         if (selectedShift == null) {
                             Toast.makeText(context, "Pilih shift terlebih dahulu", Toast.LENGTH_SHORT).show()
+                            return@Button
+                        }
+                        if (startDateInput.isBlank() || endDateInput.isBlank()) {
+                            Toast.makeText(context, "Pilih tanggal mulai dan selesai", Toast.LENGTH_SHORT).show()
+                            return@Button
+                        }
+                        if (endDateInput < startDateInput) {
+                            Toast.makeText(context, "Tanggal selesai tidak boleh sebelum tanggal mulai", Toast.LENGTH_SHORT).show()
                             return@Button
                         }
                         isSubmitting = true
