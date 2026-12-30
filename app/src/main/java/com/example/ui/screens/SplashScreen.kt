@@ -1,13 +1,14 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
@@ -19,17 +20,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.HrisApplication
+import com.example.R
 import com.example.ui.theme.Navy850
 import com.example.ui.theme.Navy900
 import com.example.ui.theme.Navy950
 import com.example.ui.theme.Teal300
 import com.example.ui.theme.Teal400
-import com.example.ui.theme.Teal600
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 
@@ -65,24 +68,20 @@ fun SplashScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            // Enterprise Monogram Logo Mark
+            // App Logo Mark
             Box(
                 modifier = Modifier
-                    .size(80.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(
-                        Brush.linearGradient(
-                            listOf(Navy850, Navy950)
-                        )
-                    )
-                    .border(2.dp, Teal400.copy(alpha = 0.5f), RoundedCornerShape(20.dp)),
+                    .size(88.dp)
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(Color.White)
+                    .padding(14.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = "AR",
-                    fontSize = 32.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Teal400
+                Image(
+                    painter = painterResource(id = R.drawable.logo_aspara),
+                    contentDescription = "Logo HRIS Asia Raya",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize()
                 )
             }
             Spacer(modifier = Modifier.height(20.dp))

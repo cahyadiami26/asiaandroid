@@ -24,11 +24,17 @@ class SessionPreferences(private val context: Context) {
         val KEY_EMPLOYEE_ROLE = stringPreferencesKey("employee_role")
         val KEY_CAN_APPROVE = booleanPreferencesKey("can_approve")
 
-        const val DEFAULT_SERVER_URL = "https://hris.asiaraya.co.id"
+        const val DEFAULT_SERVER_URL = "https://hris.asiaraya.group"
+        private const val LEGACY_SERVER_URL = "https://hris.asiaraya.co.id"
     }
 
     val serverUrlFlow: Flow<String> = context.dataStore.data.map { prefs ->
-        prefs[KEY_SERVER_URL] ?: DEFAULT_SERVER_URL
+        val saved = prefs[KEY_SERVER_URL]
+        if (saved.isNullOrBlank() || saved.equals(LEGACY_SERVER_URL, ignoreCase = true)) {
+            DEFAULT_SERVER_URL
+        } else {
+            saved
+        }
     }
 
     val accessTokenFlow: Flow<String?> = context.dataStore.data.map { prefs ->
@@ -57,7 +63,12 @@ class SessionPreferences(private val context: Context) {
 
     suspend fun getServerUrl(): String {
         val prefs = context.dataStore.data.first()
-        return prefs[KEY_SERVER_URL] ?: DEFAULT_SERVER_URL
+        val saved = prefs[KEY_SERVER_URL]
+        return if (saved.isNullOrBlank() || saved.equals(LEGACY_SERVER_URL, ignoreCase = true)) {
+            DEFAULT_SERVER_URL
+        } else {
+            saved
+        }
     }
 
     suspend fun setServerUrl(url: String) {

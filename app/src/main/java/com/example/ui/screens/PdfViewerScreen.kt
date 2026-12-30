@@ -3,6 +3,7 @@ package com.example.ui.screens
 import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -41,8 +42,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -50,6 +53,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.HrisApplication
+import com.example.R
 import com.example.core.ui.components.CardSurface
 import com.example.core.ui.components.ResponsiveContainer
 import com.example.core.ui.components.SoftButton
@@ -155,24 +159,36 @@ fun PdfViewerScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.Top
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "PT ASIA RAYA GROUP",
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Navy900
-                            )
-                            Text(
-                                text = "Human Resources & Payroll Department",
-                                fontSize = 11.sp,
-                                color = Muted
-                            )
-                            Text(
-                                text = "SCBD Lot 28, Jakarta Selatan • hrd@asiaraya.co.id",
-                                fontSize = 10.sp,
-                                color = Muted
-                            )
-                        }
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Image(
+                                    painter = painterResource(id = R.drawable.logo_aspara),
+                                    contentDescription = "Logo PT Asia Raya Group",
+                                    contentScale = ContentScale.Fit,
+                                    modifier = Modifier.size(40.dp)
+                                )
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Column {
+                                    Text(
+                                        text = "PT ASIA RAYA GROUP",
+                                        fontSize = 15.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Navy900
+                                    )
+                                    Text(
+                                        text = "Human Resources & Payroll Department",
+                                        fontSize = 11.sp,
+                                        color = Muted
+                                    )
+                                    Text(
+                                        text = "SCBD Lot 28, Jakarta Selatan • hrd@asiaraya.co.id",
+                                        fontSize = 10.sp,
+                                        color = Muted
+                                    )
+                                }
+                            }
 
                         // Digital Verification QR Box
                         Box(

@@ -1,13 +1,11 @@
 package com.example.ui.screens
 
 import android.widget.Toast
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,7 +15,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,21 +22,14 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Dns
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,9 +40,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -62,14 +54,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.HrisApplication
+import com.example.R
 import com.example.core.ui.components.CardSurface
 import com.example.core.ui.components.PrimaryButton
-import com.example.core.ui.components.SoftButton
 import com.example.data.api.model.LoginRequest
 import com.example.data.repo.Resource
 import com.example.ui.theme.Bg
-import com.example.ui.theme.Bg2
-import com.example.ui.theme.CardCornerShape
 import com.example.ui.theme.Ink
 import com.example.ui.theme.Ink2
 import com.example.ui.theme.InputCornerShape
@@ -77,12 +67,9 @@ import com.example.ui.theme.Line
 import com.example.ui.theme.LineStrong
 import com.example.ui.theme.Muted
 import com.example.ui.theme.Muted2
-import com.example.ui.theme.Navy800
 import com.example.ui.theme.Navy900
 import com.example.ui.theme.Rose600
 import com.example.ui.theme.Teal500
-import com.example.ui.theme.Teal600
-import com.example.ui.theme.Teal700
 import kotlinx.coroutines.launch
 
 @Composable
@@ -94,18 +81,12 @@ fun LoginScreen(
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
 
-    val currentServerUrl by app.repository.serverUrlFlow.collectAsState(initial = "https://hris.asiaraya.co.id")
-
-    var serverUrlInput by remember(currentServerUrl) { mutableStateOf(currentServerUrl) }
-    var showServerConfig by remember { mutableStateOf(false) }
-
     var identifier by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var isPasswordVisible by remember { mutableStateOf(false) }
 
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
-    var serverTestMessage by remember { mutableStateOf<String?>(null) }
 
     val handleLogin: (String, String) -> Unit = { idInput, pwdInput ->
         if (idInput.isBlank()) {
@@ -160,16 +141,18 @@ fun LoginScreen(
         // Branding Logo
         Box(
             modifier = Modifier
-                .size(64.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(Navy900),
+                .size(76.dp)
+                .clip(RoundedCornerShape(20.dp))
+                .background(Color.White)
+                .border(1.dp, Line, RoundedCornerShape(20.dp))
+                .padding(12.dp),
             contentAlignment = Alignment.Center
         ) {
-            Text(
-                text = "AR",
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
-                color = Teal500
+            Image(
+                painter = painterResource(id = R.drawable.logo_aspara),
+                contentDescription = "Logo HRIS Asia Raya",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxSize()
             )
         }
 
@@ -295,112 +278,6 @@ fun LoginScreen(
                 isLoading = isLoading,
                 modifier = Modifier.testTag("login_button")
             )
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Collapsible Server Address Setting
-        Card(
-            shape = CardCornerShape,
-            colors = CardDefaults.cardColors(containerColor = Color.White),
-            border = androidx.compose.foundation.BorderStroke(1.dp, Line),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(modifier = Modifier.padding(14.dp)) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { showServerConfig = !showServerConfig },
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.Dns,
-                            contentDescription = null,
-                            tint = Teal700,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Column {
-                            Text(
-                                text = "Alamat Server",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = Ink2
-                            )
-                            Text(
-                                text = currentServerUrl,
-                                fontSize = 11.sp,
-                                color = Muted,
-                                maxLines = 1
-                            )
-                        }
-                    }
-                    Icon(
-                        imageVector = if (showServerConfig) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                        contentDescription = null,
-                        tint = Muted
-                    )
-                }
-
-                AnimatedVisibility(visible = showServerConfig) {
-                    Column(modifier = Modifier.padding(top = 12.dp)) {
-                        OutlinedTextField(
-                            value = serverUrlInput,
-                            onValueChange = {
-                                serverUrlInput = it
-                                serverTestMessage = null
-                            },
-                            singleLine = true,
-                            placeholder = { Text("https://hris.asiaraya.co.id", fontSize = 13.sp) },
-                            shape = InputCornerShape,
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = Teal500,
-                                unfocusedBorderColor = LineStrong,
-                                focusedTextColor = Ink,
-                                unfocusedTextColor = Ink
-                            ),
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.End
-                        ) {
-                            TextButton(
-                                onClick = {
-                                    scope.launch {
-                                        app.repository.updateServerUrl("https://hris.asiaraya.co.id")
-                                        serverUrlInput = "https://hris.asiaraya.co.id"
-                                        serverTestMessage = "Diatur ke server bawaan."
-                                    }
-                                }
-                            ) {
-                                Text("Bawaan", fontSize = 12.sp, color = Muted)
-                            }
-                            Spacer(modifier = Modifier.width(8.dp))
-                            SoftButton(
-                                text = "Simpan Server",
-                                onClick = {
-                                    scope.launch {
-                                        app.repository.updateServerUrl(serverUrlInput)
-                                        serverTestMessage = "Alamat server diperbarui."
-                                    }
-                                }
-                            )
-                        }
-                        if (!serverTestMessage.isNullOrBlank()) {
-                            Text(
-                                text = serverTestMessage!!,
-                                fontSize = 11.sp,
-                                color = Teal700,
-                                modifier = Modifier.padding(top = 4.dp)
-                            )
-                        }
-                    }
-                }
-            }
         }
 
         Spacer(modifier = Modifier.weight(1f))

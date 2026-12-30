@@ -2,7 +2,9 @@ package com.example.ui.screens
 
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,11 +18,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Dns
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -47,13 +49,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.HrisApplication
+import com.example.R
 import com.example.core.ui.components.CardSurface
 import com.example.core.ui.components.ConfirmationDialog
 import com.example.core.ui.components.DangerButton
@@ -63,6 +68,7 @@ import com.example.core.ui.components.OfflineBanner
 import com.example.core.ui.components.ResponsiveContainer
 import com.example.core.ui.components.SoftButton
 import com.example.data.api.model.EmployeeProfileData
+import com.example.data.local.SessionPreferences
 import com.example.data.repo.Resource
 import com.example.ui.theme.Bg
 import com.example.ui.theme.Bg2
@@ -97,7 +103,7 @@ fun ProfileSettingsScreen(
     var resolvedPhotoUrl by remember { mutableStateOf("") }
     var isLoading by remember { mutableStateOf(true) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
-    var currentServerUrl by remember { mutableStateOf("https://hris.asiaraya.co.id") }
+    var currentServerUrl by remember { mutableStateOf(SessionPreferences.DEFAULT_SERVER_URL) }
 
     var showChangeServerDialog by remember { mutableStateOf(false) }
     var newServerUrlInput by remember { mutableStateOf("") }
@@ -279,16 +285,18 @@ fun ProfileSettingsScreen(
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(36.dp)
-                                .clip(CircleShape)
-                                .background(Bg2),
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(Color.White)
+                                .border(1.dp, LineStrong, RoundedCornerShape(10.dp))
+                                .padding(6.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.Info,
-                                contentDescription = null,
-                                tint = Muted,
-                                modifier = Modifier.size(20.dp)
+                            Image(
+                                painter = painterResource(id = R.drawable.logo_aspara),
+                                contentDescription = "Logo HRIS Asia Raya",
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.fillMaxSize()
                             )
                         }
                         Spacer(modifier = Modifier.width(10.dp))
@@ -347,7 +355,7 @@ fun ProfileSettingsScreen(
                         .verticalScroll(rememberScrollState())
                 ) {
                     Text(
-                        text = "Masukkan alamat host backend HRIS (contoh: https://hris.asiaraya.co.id). Mengganti server akan memperbarui koneksi aktif Anda.",
+                        text = "Masukkan alamat host backend HRIS (contoh: ${SessionPreferences.DEFAULT_SERVER_URL}). Mengganti server akan memperbarui koneksi aktif Anda.",
                         fontSize = 12.sp,
                         color = Muted,
                         lineHeight = 17.sp
@@ -370,7 +378,7 @@ fun ProfileSettingsScreen(
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                         TextButton(
                             onClick = {
-                                newServerUrlInput = "https://hris.asiaraya.co.id"
+                                newServerUrlInput = SessionPreferences.DEFAULT_SERVER_URL
                             }
                         ) {
                             Text("Bawaan", fontSize = 12.sp, color = Muted)
