@@ -15,6 +15,7 @@ import com.example.data.api.model.CreateLeavePayload
 import com.example.data.api.model.CreateOvertimePayload
 import com.example.data.api.model.CreateScheduleRequestPayload
 import com.example.data.api.model.DecidePayload
+import com.example.data.api.model.GoogleLoginRequest
 import com.example.data.api.model.LeaveBalanceDto
 import com.example.data.api.model.LeaveDto
 import com.example.data.api.model.LeaveTypeDto
@@ -47,6 +48,9 @@ interface HrisApiService {
     // Auth
     @POST("api/v1/auth/login")
     suspend fun login(@Body request: LoginRequest): Response<ApiEnvelope<LoginResponseData>>
+
+    @POST("api/v1/auth/google")
+    suspend fun loginWithGoogle(@Body request: GoogleLoginRequest): Response<ApiEnvelope<LoginResponseData>>
 
     @POST("api/v1/auth/refresh")
     suspend fun refresh(@Body request: RefreshRequest): Response<ApiEnvelope<RefreshResponseData>>

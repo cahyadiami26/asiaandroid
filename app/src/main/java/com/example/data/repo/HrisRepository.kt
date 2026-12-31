@@ -20,10 +20,13 @@ import com.example.data.api.model.DecidePayload
 import com.example.data.api.model.EmployeeDto
 import com.example.data.api.model.EmployeeProfileData
 import com.example.data.api.model.EmployeeProfileParser
+import com.example.data.api.model.GoogleLoginRequest
 import com.example.data.api.model.LeaveBalanceDto
 import com.example.data.api.model.LeaveDto
 import com.example.data.api.model.LeaveTypeDto
 import com.example.data.api.model.LoginRequest
+import com.example.data.api.model.LoginResponseData
+import com.example.data.auth.GoogleAuthHelper
 import com.example.data.api.model.NotificationDto
 import com.example.data.api.model.OvertimeDto
 import com.example.data.api.model.PayslipDto
@@ -106,24 +109,55 @@ class HrisRepository(
     }
 
     // --- Authentication & Session ---
+    private suspend fun persistLoginSession(data: LoginResponseData) {
+        sessionPreferences.saveTokens(
+            data.tokens.accessToken,
+            data.tokens.refreshToken,
+            data.tokens.expiresAt
+        )
+        sessionPreferences.saveEmployeeInfo(
+            data.employee.fullName,
+            data.employee.employeeCode,
+            data.employee.email,
+            data.employee.role,
+            data.employee.role == "HR" || data.employee.role == "FIN"
+        )
+    }
+
+    private fun mapGoogleLoginError(httpCode: Int, parsed: Resource.Error): Resource.Error {
+        val friendlyMessage = when (parsed.code) {
+            "INVALID_GOOGLE_TOKEN" ->
+                "Token Google tidak valid atau telah kedaluwarsa. Silakan coba masuk dengan Google lagi."
+            "GOOGLE_ACCOUNT_NOT_ALLOWED" ->
+                "Akun Google ini belum terdaftar sebagai karyawan aktif atau sudah terhubung ke akun lain. Hubungi HR untuk bantuan."
+            "GOOGLE_LOGIN_DISABLED" ->
+                "Login Google sedang dinonaktifkan oleh HRIS. Silakan masuk menggunakan kata sandi."
+            "VALIDATION_ERROR" ->
+                "Permintaan login Google tidak lengkap atau tidak valid. Silakan coba lagi."
+            "TOO_MANY_ATTEMPTS" ->
+                "Terlalu banyak percobaan login. Silakan tunggu 1 menit sebelum mencoba kembali."
+            "GOOGLE_LOGIN_UNAVAILABLE" ->
+                "Login Google belum dikonfigurasi di server HRIS. Silakan masuk menggunakan kata sandi."
+            "GOOGLE_VERIFICATION_UNAVAILABLE" ->
+                "Server belum dapat memverifikasi akun Google saat ini. Silakan coba lagi atau masuk dengan kata sandi."
+            else -> when (httpCode) {
+                401 -> "Token Google tidak valid atau telah kedaluwarsa. Silakan coba masuk dengan Google lagi."
+                403 -> parsed.message
+                429 -> "Terlalu banyak percobaan login. Silakan tunggu 1 menit sebelum mencoba kembali."
+                503 -> "Layanan verifikasi Google sedang tidak tersedia. Silakan coba lagi atau masuk dengan kata sandi."
+                else -> parsed.message
+            }
+        }
+        return Resource.Error(friendlyMessage, code = parsed.code, fieldErrors = parsed.fieldErrors)
+    }
+
     suspend fun login(request: LoginRequest): Resource<EmployeeDto> = withContext(Dispatchers.IO) {
         try {
             val api = apiClient.getApiService()
             val response = api.login(request)
-            if (response.isSuccessful && response.body()?.success == true) {
-                val data = response.body()!!.data!!
-                sessionPreferences.saveTokens(
-                    data.tokens.accessToken,
-                    data.tokens.refreshToken,
-                    data.tokens.expiresAt
-                )
-                sessionPreferences.saveEmployeeInfo(
-                    data.employee.fullName,
-                    data.employee.employeeCode,
-                    data.employee.email,
-                    data.employee.role,
-                    data.employee.role == "HR" || data.employee.role == "FIN"
-                )
+            val data = response.body()?.data
+            if (response.isSuccessful && response.body()?.success == true && data != null) {
+                persistLoginSession(data)
                 return@withContext Resource.Success(data.employee)
             } else {
                 return@withContext parseError(response)
@@ -133,11 +167,31 @@ class HrisRepository(
         }
     }
 
+    suspend fun loginWithGoogle(request: GoogleLoginRequest): Resource<EmployeeDto> = withContext(Dispatchers.IO) {
+        try {
+            val api = apiClient.getApiService()
+            val response = api.loginWithGoogle(request)
+            val data = response.body()?.data
+            if (response.isSuccessful && response.body()?.success == true && data != null) {
+                persistLoginSession(data)
+                return@withContext Resource.Success(data.employee)
+            } else {
+                return@withContext mapGoogleLoginError(response.code(), parseError(response))
+            }
+        } catch (_: Exception) {
+            return@withContext Resource.Error(
+                "Server tidak dapat dihubungi. Periksa koneksi internet Anda lalu coba lagi.",
+                code = "NETWORK_ERROR"
+            )
+        }
+    }
+
     suspend fun logout(): Resource<Unit> = withContext(Dispatchers.IO) {
         try {
             apiClient.getApiService().logout()
         } catch (_: Exception) {}
         sessionPreferences.clearSession()
+        GoogleAuthHelper.clearCredentialState(context)
         Resource.Success(Unit)
     }
 

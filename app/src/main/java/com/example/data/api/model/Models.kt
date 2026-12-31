@@ -46,6 +46,14 @@ data class LoginRequest(
 )
 
 @JsonClass(generateAdapter = true)
+data class GoogleLoginRequest(
+    @Json(name = "id_token") val idToken: String,
+    @Json(name = "device_name") val deviceName: String? = null,
+    @Json(name = "platform") val platform: String = "android",
+    @Json(name = "app_version") val appVersion: String? = null
+)
+
+@JsonClass(generateAdapter = true)
 data class RefreshRequest(
     @Json(name = "refresh_token") val refreshToken: String
 )
@@ -92,7 +100,8 @@ data class EmployeeDto(
     @Json(name = "department") val department: String? = null,
     @Json(name = "business_unit") val businessUnit: String? = null,
     @Json(name = "manager") val manager: ManagerDto? = null,
-    @Json(name = "photo_url") val photoUrl: String? = null
+    @Json(name = "photo_url") val photoUrl: String? = null,
+    @Json(name = "is_active") val isActive: Boolean? = null
 )
 
 @JsonClass(generateAdapter = true)
