@@ -159,10 +159,13 @@ fun LoginScreen(
                         // User cancelled account chooser; do not show an error
                     }
                     is GoogleIdTokenResult.NotConfigured -> {
-                        errorMessage = "Login Google belum dikonfigurasi. Atur GOOGLE_WEB_CLIENT_ID di panel Secrets atau masuk dengan kata sandi."
+                        val msg = "Login Google belum dikonfigurasi. Atur GOOGLE_WEB_CLIENT_ID di file .env / panel Secrets atau masuk dengan kata sandi."
+                        errorMessage = msg
+                        Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
                     }
                     is GoogleIdTokenResult.Error -> {
                         errorMessage = tokenResult.message
+                        Toast.makeText(context, tokenResult.message, Toast.LENGTH_LONG).show()
                     }
                     is GoogleIdTokenResult.Success -> {
                         val res = app.repository.loginWithGoogle(
@@ -183,6 +186,7 @@ fun LoginScreen(
                             is Resource.Error -> {
                                 errorMessage = res.message
                                 canRetryGoogle = res.code == "GOOGLE_VERIFICATION_UNAVAILABLE" || res.code == "NETWORK_ERROR"
+                                Toast.makeText(context, res.message, Toast.LENGTH_LONG).show()
                             }
                         }
                     }
@@ -329,31 +333,6 @@ fun LoginScreen(
                     .testTag("password_input")
             )
 
-            if (!errorMessage.isNullOrBlank()) {
-                Spacer(modifier = Modifier.height(10.dp))
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        text = errorMessage!!,
-                        fontSize = 12.sp,
-                        color = Rose600,
-                        fontWeight = FontWeight.Medium
-                    )
-                    if (canRetryGoogle && !isAnyLoading) {
-                        TextButton(
-                            onClick = handleGoogleLogin,
-                            modifier = Modifier.testTag("google_login_retry_button")
-                        ) {
-                            Text(
-                                text = "Coba Lagi dengan Google",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = Teal700
-                            )
-                        }
-                    }
-                }
-            }
-
             Spacer(modifier = Modifier.height(20.dp))
 
             // Submit Button
@@ -434,6 +413,39 @@ fun LoginScreen(
                             fontWeight = FontWeight.SemiBold,
                             color = Ink
                         )
+                    }
+                }
+            }
+
+            if (!errorMessage.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(Rose600.copy(alpha = 0.08f))
+                        .border(1.dp, Rose600.copy(alpha = 0.25f), RoundedCornerShape(10.dp))
+                        .padding(horizontal = 12.dp, vertical = 10.dp)
+                ) {
+                    Text(
+                        text = errorMessage!!,
+                        fontSize = 12.sp,
+                        color = Rose600,
+                        fontWeight = FontWeight.Medium,
+                        lineHeight = 17.sp
+                    )
+                    if (canRetryGoogle && !isAnyLoading) {
+                        TextButton(
+                            onClick = handleGoogleLogin,
+                            modifier = Modifier.testTag("google_login_retry_button")
+                        ) {
+                            Text(
+                                text = "Coba Lagi dengan Google",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Teal700
+                            )
+                        }
                     }
                 }
             }
